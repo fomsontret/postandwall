@@ -4,13 +4,13 @@ data class Post(
     val id: Int = 0,
     val ownerId: Int = 0,
     val fromId: Int = 0,
-    val createdBy: Int = 0,
+    val createdBy: Int? = null,      // nullable
     val date: Int = 0,
-    val text: String = "",
-    val replyOwnerId: Int = 0,
-    val replyPostId: Int = 0,
+    val text: String? = null,        // nullable
+    val replyOwnerId: Int? = null,   // nullable
+    val replyPostId: Int? = null,    // nullable
     val friendsOnly: Boolean = false,
-    val copyright: String = "",
+    val copyright: String? = null,   // nullable
     val postType: String = "post",
     val canPin: Boolean = false,
     val canDelete: Boolean = false,
@@ -19,8 +19,8 @@ data class Post(
     val markedAsAds: Boolean = false,
     val isFavorite: Boolean = false,
 
-    val comments: Comments = Comments(),
-    val likes: Likes = Likes()
+    val comments: Comments? = null,  // nullable объект
+    val likes: Likes? = null         // nullable объект
 )
 
 data class Comments(
@@ -71,16 +71,46 @@ object WallService {
     }
 }
 
-
+fun createPost(
+    text: String,
+    ownerId: Int = 1,
+    fromId: Int = 1
+): Post {
+    return Post(
+        ownerId = ownerId,
+        fromId = fromId,
+        createdBy = 1,
+        date = 123456,
+        text = text,
+        replyOwnerId = 0,
+        replyPostId = 0,
+        friendsOnly = false,
+        copyright = "default",
+        postType = "post",
+        canPin = true,
+        canDelete = true,
+        canEdit = true,
+        isPinned = false,
+        markedAsAds = false,
+        isFavorite = false,
+        comments = Comments(count = 0),
+        likes = Likes(count = 0)
+    )
+}
 
 fun main() {
-    val post1 = WallService.add(Post(text = "Hello"))
-    val post2 = WallService.add(Post(text = "Second post"))
+    val post1 = WallService.add(createPost("Hello"))
+    val post2 = WallService.add(createPost("Second post"))
 
     WallService.printPosts()
     println("-----")
 
-    val updatedPost = Post(id = post1.id, text = "Hello, updated!")
+    val updatedPost = post1.copy(
+        text = "Hello, updated!",
+        comments = Comments(count = 10),
+        likes = Likes(count = 100)
+    )
+
     val result = WallService.update(updatedPost)
     println("Update success: $result")
     println("-----")
