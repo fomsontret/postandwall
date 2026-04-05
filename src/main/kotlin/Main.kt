@@ -4,13 +4,13 @@ data class Post(
     val id: Int = 0,
     val ownerId: Int = 0,
     val fromId: Int = 0,
-    val createdBy: Int? = null,      // nullable
+    val createdBy: Int? = null,
     val date: Int = 0,
-    val text: String? = null,        // nullable
-    val replyOwnerId: Int? = null,   // nullable
-    val replyPostId: Int? = null,    // nullable
+    val text: String? = null,
+    val replyOwnerId: Int? = null,
+    val replyPostId: Int? = null,
     val friendsOnly: Boolean = false,
-    val copyright: String? = null,   // nullable
+    val copyright: String? = null,
     val postType: String = "post",
     val canPin: Boolean = false,
     val canDelete: Boolean = false,
@@ -19,8 +19,10 @@ data class Post(
     val markedAsAds: Boolean = false,
     val isFavorite: Boolean = false,
 
-    val comments: Comments? = null,  // nullable объект
-    val likes: Likes? = null         // nullable объект
+    val comments: Comments? = null,
+    val likes: Likes? = null,
+
+    val attachments: Array<Attachment> = emptyArray()
 )
 
 data class Comments(
@@ -99,21 +101,17 @@ fun createPost(
 }
 
 fun main() {
-    val post1 = WallService.add(createPost("Hello"))
-    val post2 = WallService.add(createPost("Second post"))
-
-    WallService.printPosts()
-    println("-----")
-
-    val updatedPost = post1.copy(
-        text = "Hello, updated!",
-        comments = Comments(count = 10),
-        likes = Likes(count = 100)
+    val post = createPost("Post with attachments").copy(
+        attachments = arrayOf(
+            PhotoAttachment(
+                Photo(1, 1, "url_130", "url_604")
+            ),
+            VideoAttachment(
+                Video(1, 1, "Funny video", 30)
+            )
+        )
     )
 
-    val result = WallService.update(updatedPost)
-    println("Update success: $result")
-    println("-----")
-
-    WallService.printPosts()
+    val added = WallService.add(post)
+    println(added)
 }
