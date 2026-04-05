@@ -4,13 +4,13 @@ data class Post(
     val id: Int = 0,
     val ownerId: Int = 0,
     val fromId: Int = 0,
-    val createdBy: Int = 0,
+    val createdBy: Int? = null,
     val date: Int = 0,
-    val text: String = "",
-    val replyOwnerId: Int = 0,
-    val replyPostId: Int = 0,
+    val text: String? = null,
+    val replyOwnerId: Int? = null,
+    val replyPostId: Int? = null,
     val friendsOnly: Boolean = false,
-    val copyright: String = "",
+    val copyright: String? = null,
     val postType: String = "post",
     val canPin: Boolean = false,
     val canDelete: Boolean = false,
@@ -19,8 +19,10 @@ data class Post(
     val markedAsAds: Boolean = false,
     val isFavorite: Boolean = false,
 
-    val comments: Comments = Comments(),
-    val likes: Likes = Likes()
+    val comments: Comments? = null,
+    val likes: Likes? = null,
+
+    val attachments: Array<Attachment> = emptyArray()
 )
 
 data class Comments(
@@ -71,19 +73,45 @@ object WallService {
     }
 }
 
-
+fun createPost(
+    text: String,
+    ownerId: Int = 1,
+    fromId: Int = 1
+): Post {
+    return Post(
+        ownerId = ownerId,
+        fromId = fromId,
+        createdBy = 1,
+        date = 123456,
+        text = text,
+        replyOwnerId = 0,
+        replyPostId = 0,
+        friendsOnly = false,
+        copyright = "default",
+        postType = "post",
+        canPin = true,
+        canDelete = true,
+        canEdit = true,
+        isPinned = false,
+        markedAsAds = false,
+        isFavorite = false,
+        comments = Comments(count = 0),
+        likes = Likes(count = 0)
+    )
+}
 
 fun main() {
-    val post1 = WallService.add(Post(text = "Hello"))
-    val post2 = WallService.add(Post(text = "Second post"))
+    val post = createPost("Post with attachments").copy(
+        attachments = arrayOf(
+            PhotoAttachment(
+                Photo(1, 1, "url_130", "url_604")
+            ),
+            VideoAttachment(
+                Video(1, 1, "Funny video", 30)
+            )
+        )
+    )
 
-    WallService.printPosts()
-    println("-----")
-
-    val updatedPost = Post(id = post1.id, text = "Hello, updated!")
-    val result = WallService.update(updatedPost)
-    println("Update success: $result")
-    println("-----")
-
-    WallService.printPosts()
+    val added = WallService.add(post)
+    println(added)
 }
